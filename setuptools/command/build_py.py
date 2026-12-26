@@ -317,25 +317,25 @@ class build_py(orig.build_py):
         )
 
 
+def assert_relative(path):
+    if not os.path.isabs(path):
+        return path
+    from distutils.errors import DistutilsSetupError
 
+    msg = (
+        textwrap.dedent(
+            """
+        Error: setup script specifies an absolute path:
 
+            %s
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        setup() arguments must *always* be /-separated paths relative to the
+        setup.py directory, *never* absolute paths.
+        """
+        ).lstrip()
+        % path
+    )
+    raise DistutilsSetupError(msg)
 
 
 class _IncludePackageDataAbuse:
@@ -384,11 +384,11 @@ class _IncludePackageDataAbuse:
         # _DUE_DATE: still not defined as this is particularly controversial.
         # Warning initially introduced in May 2022. See issue #3340 for discussion.
 
+    def __init__(self) -> None:
+        self._already_warned: set[str] = set()
 
-
-
-
-
+    def is_module(self, file):
+        return file.endswith(".py") and file[: -len(".py")].isidentifier()
 
     def importable_subpackage(self, parent, file):
         pkg = Path(file).parent

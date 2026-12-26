@@ -17,7 +17,7 @@ from packaging.version import Version as parse_version
 
 import setuptools
 from setuptools.archive_util import _unpack_zipfile_obj
-from setuptools.command.egg_info import write_requirements
+from setuptools.command.egg_info import _egg_basename, write_requirements
 
 from ._discovery import extras_from_deps
 from ._importlib import metadata

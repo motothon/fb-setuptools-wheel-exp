@@ -33,11 +33,11 @@ class build_scripts(Command):
 
     boolean_options: ClassVar[list[str]] = ['force']
 
-
-
-
-
-
+    def initialize_options(self):
+        self.build_dir = None
+        self.scripts = None
+        self.force = None
+        self.executable = None
 
     def finalize_options(self):
         self.set_undefined_options(
