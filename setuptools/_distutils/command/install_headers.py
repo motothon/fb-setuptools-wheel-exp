@@ -19,25 +19,25 @@ class install_headers(Command):
 
     boolean_options: ClassVar[list[str]] = ['force']
 
+    def initialize_options(self):
+        self.install_dir = None
+        self.force = False
+        self.outfiles = []
 
+    def finalize_options(self):
+        self.set_undefined_options(
+            'install', ('install_headers', 'install_dir'), ('force', 'force')
+        )
 
+    def run(self):
+        headers = self.distribution.headers
+        if not headers:
+            return
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        self.mkpath(self.install_dir)
+        for header in headers:
+            (out, _) = self.copy_file(header, self.install_dir)
+            self.outfiles.append(out)
 
     def get_inputs(self):
         return self.distribution.headers or []

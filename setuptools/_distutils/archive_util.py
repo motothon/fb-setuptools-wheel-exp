@@ -17,6 +17,7 @@ except ImportError:
 from ._log import log
 from .dir_util import mkpath
 from .errors import DistutilsExecError
+from .spawn import spawn
 
 
 try:

@@ -175,9 +175,9 @@ class _TroveClassifier:
         self._skip_download = False
         self.__name__ = "trove_classifier"  # Emulate a public function
 
-
-
-
+    def _disable_download(self) -> None:
+        # This is a private API. Only setuptools has the consent of using it.
+        self._skip_download = True
 
     def __call__(self, value: str) -> bool:
         if self.downloaded is False or self._skip_download is True:

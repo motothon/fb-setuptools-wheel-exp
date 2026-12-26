@@ -114,18 +114,18 @@ def read_pkg_file(self, file):
     self.license_files = _read_list_from_msg(msg, 'license-file')
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+def single_line(val):
+    """
+    Quick and dirty validation for Summary pypa/setuptools#1390.
+    """
+    if '\n' in val:
+        # TODO: Replace with `raise ValueError("newlines not allowed")`
+        # after reviewing #2893.
+        msg = "newlines are not allowed in `summary` and will break in the future"
+        SetuptoolsDeprecationWarning.emit("Invalid config.", msg)
+        # due_date is undefined. Controversial change, there was a lot of push back.
+        val = val.strip().split('\n')[0]
+    return val
 
 
 def write_pkg_info(self, base_dir):
@@ -147,6 +147,8 @@ def write_pkg_info(self, base_dir):
 
 
 # Based on Python 3.5 version
+
+
 def write_pkg_file(self, file):  # noqa: C901  # is too complex (14)  # FIXME
     """Write the PKG-INFO format data to a file object."""
     version = self.get_metadata_version()
@@ -242,35 +244,35 @@ def _write_requirements(self, file):
     return processed_extras
 
 
+def _include_extra(req: str, extra: str, condition: str) -> Requirement:
+    r = Requirement(req)  # create a fresh object that can be modified
+    parts = (
+        f"({r.marker})" if r.marker else None,
+        f"({condition})" if condition else None,
+        f"extra == {extra!r}" if extra else None,
+    )
+    r.marker = Marker(" and ".join(x for x in parts if x))
+    return r
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+def _write_provides_extra(file, processed_extras, safe, unsafe):
+    previous = processed_extras.get(safe)
+    if previous is None:
+        processed_extras[safe] = unsafe
+        file.write(f"Provides-Extra: {safe}\n")
+    elif previous != unsafe:
+        SetuptoolsDeprecationWarning.emit(
+            'Ambiguity during "extra" normalization for dependencies.',
+            f"""
+            {previous!r} and {unsafe!r} normalize to the same value:\n
+                {safe!r}\n
+            In future versions, setuptools might halt the build process.
+            """,
+            see_url="https://peps.python.org/pep-0685/",
+        )
 # from pypa/distutils#244; needed only until that logic is always available
+
+
 def get_fullname(self):
     return _distribution_fullname(self.get_name(), self.get_version())
 

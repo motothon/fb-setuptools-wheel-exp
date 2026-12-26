@@ -98,14 +98,14 @@ def best_effort_version(version: str) -> str:
         return safe_version(f"{safe}.dev0+{local}")
 
 
-
-
-
-
-
-
-
-
+def safe_extra(extra: str) -> str:
+    """Normalize extra name according to naming convention in PEP 685.
+    >>> safe_extra("_FrIeNdLy-._.-bArD")
+    'friendly-bard'
+    >>> safe_extra("FrIeNdLy-._.-bArD__._-")
+    'friendly-bard'
+    """
+    return _NON_ALPHANUMERIC.sub("-", extra).strip("-").lower()
 
 
 def filename_component(value: str) -> str:
@@ -132,16 +132,16 @@ def filename_component_broken(value: str) -> str:
     return value.replace('_', '-')
 
 
-
-
-
-
-
-
-
-
-
-
+def safer_name(value: str) -> str:
+    """Like ``safe_name`` but can be used as filename component for wheel"""
+    # See bdist_wheel.safer_name
+    return (
+        # Per https://packaging.python.org/en/latest/specifications/name-normalization/#name-normalization
+        re.sub(r"[-_.]+", "-", safe_name(value), flags=re.IGNORECASE)
+        # Per https://packaging.python.org/en/latest/specifications/binary-distribution-format/#escaping-and-unicode
+        .lower()
+        .replace("-", "_")
+    )
 
 
 def safer_best_effort_version(value: str) -> str:

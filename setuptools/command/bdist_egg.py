@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, AnyStr, Literal
 from setuptools import Command
 from setuptools.extension import Library
 
-from .._path import StrPath, StrPathT
+from .._path import StrPath, StrPathT, ensure_directory
 
 from distutils import log
 from distutils.dir_util import mkpath, remove_tree
