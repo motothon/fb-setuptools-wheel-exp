@@ -310,17 +310,17 @@ class ConfigDiscovery:
         """Internal API to disable automatic discovery"""
         self._disabled = True
 
+    def _ignore_ext_modules(self):
+        """Internal API to disregard ext_modules.
 
-
-
-
-
-
-
-
-
-
-
+        Normally auto-discovery would not be triggered if ``ext_modules`` are set
+        (this is done for backward compatibility with existing packages relying on
+        ``setup.py`` or ``setup.cfg``). However, ``setuptools`` can call this function
+        to ignore given ``ext_modules`` and proceed with the auto-discovery if
+        ``packages`` and ``py_modules`` are not given (e.g. when using pyproject.toml
+        metadata).
+        """
+        self._skip_ext_modules = True
 
     @property
     def _root_dir(self) -> StrPath:
@@ -450,11 +450,11 @@ class ConfigDiscovery:
         self._ensure_no_accidental_inclusion(top_level, "packages")
         return bool(top_level)
 
-
-
-
-
-
+    def _analyse_flat_modules(self) -> bool:
+        self.dist.py_modules = FlatLayoutModuleFinder.find(self._root_dir)
+        log.debug(f"discovered py_modules -- {self.dist.py_modules}")
+        self._ensure_no_accidental_inclusion(self.dist.py_modules, "modules")
+        return bool(self.dist.py_modules)
 
     def _ensure_no_accidental_inclusion(self, detected: list[str], kind: str):
         if len(detected) > 1:

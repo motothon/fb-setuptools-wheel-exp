@@ -19,10 +19,10 @@ from collections.abc import Callable
 from distutils._log import log
 from typing import ClassVar
 
-from ..ccompiler import show_compilers
+from ..ccompiler import new_compiler, show_compilers
 from ..core import Command
 from ..errors import DistutilsSetupError
-
+from ..sysconfig import customize_compiler
 
 
 class build_clib(Command):

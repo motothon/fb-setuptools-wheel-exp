@@ -7,28 +7,24 @@ from jaraco.text import yield_lines
 from more_itertools import consume
 
 from ._importlib import metadata
-
+from ._itertools import ensure_unique
 from .errors import OptionError
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+def ensure_valid(ep):
+    """
+    Exercise one of the dynamic properties to trigger
+    the pattern match.
+    """
+    try:
+        ep.extras
+    except (AttributeError, AssertionError) as ex:
+        # Why both? See https://github.com/python/importlib_metadata/issues/488
+        msg = (
+            f"Problems to parse {ep}.\nPlease ensure entry-point follows the spec: "
+            "https://packaging.python.org/en/latest/specifications/entry-points/"
+        )
+        raise OptionError(msg) from ex
 
 
 def load_group(value, group):
@@ -42,16 +38,16 @@ def load_group(value, group):
     return metadata.EntryPoints._from_text(text)
 
 
+def by_group_and_name(ep):
+    return ep.group, ep.name
 
 
-
-
-
-
-
-
-
-
+def validate(eps: metadata.EntryPoints):
+    """
+    Ensure entry points are unique by group and name and validate each.
+    """
+    consume(map(ensure_valid, ensure_unique(eps, key=by_group_and_name)))
+    return eps
 
 
 @functools.singledispatch

@@ -7,7 +7,7 @@ import shutil
 import tarfile
 import zipfile
 
-
+from ._path import ensure_directory
 
 from distutils.errors import DistutilsError
 

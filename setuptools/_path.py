@@ -14,10 +14,10 @@ StrPath: TypeAlias = Union[str, os.PathLike[str]]  #  Same as _typeshed.StrPath
 StrPathT = TypeVar("StrPathT", bound=Union[str, os.PathLike[str]])
 
 
-
-
-
-
+def ensure_directory(path):
+    """Ensure that the parent directory of `path` exists"""
+    dirname = os.path.dirname(path)
+    os.makedirs(dirname, exist_ok=True)
 
 
 def same_path(p1: StrPath, p2: StrPath) -> bool:

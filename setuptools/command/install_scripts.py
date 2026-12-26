@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import sys
 
-
+from .._path import ensure_directory
 from ..dist import Distribution
 
 import distutils.command.install_scripts as orig

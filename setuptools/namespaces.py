@@ -11,24 +11,24 @@ flatten = itertools.chain.from_iterable
 class Installer:
     nspkg_ext = '-nspkg.pth'
 
+    def install_namespaces(self) -> None:
+        nsp = self._get_all_ns_packages()
+        if not nsp:
+            return
+        filename = self._get_nspkg_file()
+        self.outputs.append(filename)
+        log.info("Installing %s", filename)
+        lines = map(self._gen_nspkg_line, nsp)
 
+        if self.dry_run:
+            # always generate the lines, even in dry run
+            list(lines)
+            return
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        with open(filename, 'wt', encoding=py312.PTH_ENCODING) as f:
+            # Python<3.13 requires encoding="locale" instead of "utf-8"
+            # See: python/cpython#77102
+            f.writelines(lines)
 
     def uninstall_namespaces(self) -> None:
         filename = self._get_nspkg_file()
@@ -77,10 +77,10 @@ class Installer:
             tmpl_lines += self._nspkg_tmpl_multi
         return ';'.join(tmpl_lines) % locals() + '\n'
 
-
-
-
-
+    def _get_all_ns_packages(self):
+        """Return sorted list of all package namespaces"""
+        pkgs = self.distribution.namespace_packages or []
+        return sorted(set(flatten(map(self._pkg_names, pkgs))))
 
     @staticmethod
     def _pkg_names(pkg):

@@ -11,7 +11,7 @@ import jaraco.path
 import path
 import pytest
 
-
+from setuptools._normalization import safer_name
 
 from . import contexts, environment
 from .textwrap import DALS
